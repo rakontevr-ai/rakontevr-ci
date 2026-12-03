@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
     environment: ${{ inputs.environment }}
     steps:
       - name: Fetch the signed policy bundle

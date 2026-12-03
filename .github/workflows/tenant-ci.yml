@@ -1,5 +1,6 @@
 # Public caller wrapper. Customer repositories reference this file.
 # It contains no credentials, hostnames, or private paths.
+# Runner, timeout, and shard count are fixed here. Callers cannot pass them.
 name: Tenant CI
 
 on:
@@ -8,9 +9,6 @@ on:
       node-version:
         type: string
         default: "24"
-      runs-on:
-        type: string
-        default: "ubuntu-latest"
     secrets:
       service_key:
         required: true
@@ -21,7 +19,8 @@ permissions:
 
 jobs:
   ci:
-    runs-on: ${{ inputs.runs-on }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
     steps:
       - name: Fetch the signed policy bundle
         env:

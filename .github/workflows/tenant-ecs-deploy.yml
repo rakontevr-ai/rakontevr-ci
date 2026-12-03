@@ -1,0 +1,36 @@
+# Public deploy wrapper. The customer account supplies the role.
+# This file contains no credentials, hostnames, or private paths.
+name: Tenant deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+    secrets:
+      service_key:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Fetch the signed policy bundle
+        env:
+          SERVICE_KEY: ${{ secrets.service_key }}
+          POLICY_URL: ${{ vars.RAK_POLICY_BUNDLE_URL }}
+          DEPLOY_ROLE: ${{ vars.DEPLOY_ROLE_ARN }}
+        run: |
+          test -n "$POLICY_URL"
+          test -n "$DEPLOY_ROLE"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${SERVICE_KEY}" \
+            "$POLICY_URL" \
+            --output policy-bundle.json
+          test -s policy-bundle.json

@@ -1,0 +1,36 @@
+# Public caller wrapper. Customer repositories reference this file.
+# It contains no credentials, hostnames, or private paths.
+name: Tenant CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: "24"
+      runs-on:
+        type: string
+        default: "ubuntu-latest"
+    secrets:
+      service_key:
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ci:
+    runs-on: ${{ inputs.runs-on }}
+    steps:
+      - name: Fetch the signed policy bundle
+        env:
+          SERVICE_KEY: ${{ secrets.service_key }}
+          POLICY_URL: ${{ vars.RAK_POLICY_BUNDLE_URL }}
+        run: |
+          test -n "$POLICY_URL"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${SERVICE_KEY}" \
+            "$POLICY_URL" \
+            --output policy-bundle.json
+          test -s policy-bundle.json
